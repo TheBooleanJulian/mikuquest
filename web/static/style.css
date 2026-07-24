@@ -1,21 +1,36 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=IM+Fell+English:ital@0;1&display=swap');
+
 :root {
-  --bg: #14121f;
-  --card: #1e1b2e;
-  --border: #322c4a;
-  --text: #f1eefc;
-  --muted: #a89fc9;
-  --accent: #ff5fa2;
-  --accent2: #7c5cff;
-  --danger: #ff6b6b;
+  --parchment: #ecdcb0;
+  --parchment-light: #f5ead0;
+  --parchment-dark: #d9c58e;
+  --wood: #5c3a21;
+  --wood-dark: #3b2415;
+  --wood-darker: #241207;
+  --ink: #3b2b16;
+  --ink-muted: #6b5a3d;
+  --gold: #c9a227;
+  --gold-bright: #e7c65a;
+  --teal: #1f6f5c;
+  --teal-dark: #144a3d;
+  --danger: #7c2020;
 }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: linear-gradient(180deg, #14121f 0%, #1a1730 100%);
-  color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  min-height: 100vh;
+  background:
+    linear-gradient(180deg, rgba(20, 12, 6, 0.55), rgba(20, 12, 6, 0.55)),
+    url('/static/bg.png');
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: cover;
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: "IM Fell English", Georgia, "Times New Roman", serif;
+  font-size: 1.05rem;
   line-height: 1.5;
 }
 
@@ -23,57 +38,82 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem 1.5rem;
-  border-bottom: 1px solid var(--border);
+  padding: 0.9rem 1.5rem;
+  background: linear-gradient(180deg, var(--wood) 0%, var(--wood-dark) 100%);
+  border-bottom: 3px solid var(--gold);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
 
 .brand {
-  color: var(--text);
+  color: var(--gold-bright);
   text-decoration: none;
+  font-family: "Cinzel", Georgia, serif;
   font-weight: 700;
-  font-size: 1.1rem;
+  font-size: 1.2rem;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 }
 
 nav a {
-  color: var(--muted);
+  color: var(--parchment-dark);
   text-decoration: none;
   margin-left: 1.2rem;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
 }
 
-nav a:hover { color: var(--accent); }
+nav a:hover { color: var(--gold-bright); }
 
 .container {
   max-width: 720px;
   margin: 0 auto;
-  padding: 1.5rem 1rem 4rem;
+  padding: 2rem 1rem 4rem;
 }
 
 .card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 1.25rem 1.5rem;
-  margin-bottom: 1.25rem;
+  background:
+    radial-gradient(ellipse at top left, rgba(255, 255, 255, 0.25), transparent 60%),
+    linear-gradient(160deg, var(--parchment-light) 0%, var(--parchment) 55%, var(--parchment-dark) 100%);
+  border: 1px solid var(--wood);
+  outline: 3px double var(--gold);
+  outline-offset: -6px;
+  border-radius: 3px;
+  padding: 1.4rem 1.6rem;
+  margin-bottom: 1.4rem;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  color: var(--ink);
 }
 
 .card.center { text-align: center; }
 
-h1 { margin: 0 0 0.4rem; font-size: 1.4rem; }
-h2 { margin: 0 0 0.75rem; font-size: 1.05rem; color: var(--muted); }
+h1 {
+  margin: 0 0 0.4rem;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.5rem;
+  color: var(--wood-darker);
+}
+h2 {
+  margin: 0 0 0.75rem;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.05rem;
+  color: var(--teal-dark);
+}
 
-.muted { color: var(--muted); font-size: 0.9rem; }
-.empty { color: var(--muted); font-style: italic; list-style: none; }
+.muted { color: var(--ink-muted); font-size: 0.9rem; }
+.empty { color: var(--ink-muted); font-style: italic; list-style: none; }
 
 .xpbar {
-  height: 10px;
-  background: #0d0b17;
+  height: 12px;
+  background: var(--wood-darker);
+  border: 1px solid var(--wood);
   border-radius: 6px;
   overflow: hidden;
   margin: 0.5rem 0;
 }
 .xpbar-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--accent2), var(--accent));
+  background: linear-gradient(90deg, var(--teal-dark), var(--gold));
 }
 
 .quest-list { list-style: none; margin: 0; padding: 0; }
@@ -84,59 +124,70 @@ h2 { margin: 0 0 0.75rem; font-size: 1.05rem; color: var(--muted); }
   align-items: center;
   flex-wrap: wrap;
   gap: 0.5rem;
-  padding: 0.6rem 0;
-  border-bottom: 1px solid var(--border);
+  padding: 0.65rem 0;
+  border-bottom: 1px dashed var(--wood);
 }
 .quest:last-child { border-bottom: none; }
 
 .quest-main { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
-.quest .tag { color: var(--muted); font-size: 0.8rem; }
-.quest .due { color: var(--accent); font-size: 0.85rem; }
-.quest.done .text { text-decoration: line-through; color: var(--muted); }
-.quest .xp { color: var(--accent); font-size: 0.85rem; }
+.quest .tag { color: var(--ink-muted); font-size: 0.8rem; }
+.quest .due { color: var(--danger); font-size: 0.85rem; }
+.quest.done .text { text-decoration: line-through; color: var(--ink-muted); }
+.quest .xp { color: var(--teal-dark); font-weight: 700; font-size: 0.85rem; }
+
+.priority-critical .label { color: var(--danger); font-weight: 700; }
+.priority-high .label { color: #a15a12; font-weight: 700; }
 
 .quest-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
 .quest-actions form { margin: 0; }
 
-.priority-critical .label { color: var(--danger); }
-.priority-high .label { color: #ffb86b; }
-
 button {
-  background: var(--border);
-  color: var(--text);
-  border: none;
-  border-radius: 8px;
-  padding: 0.4rem 0.7rem;
-  font-size: 0.85rem;
+  background: linear-gradient(180deg, var(--wood) 0%, var(--wood-dark) 100%);
+  color: var(--parchment-light);
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  padding: 0.45rem 0.8rem;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
   cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
 }
-button:hover { filter: brightness(1.15); }
-button.primary { background: var(--accent2); }
+button:hover { filter: brightness(1.2); }
+button.primary { background: linear-gradient(180deg, var(--teal) 0%, var(--teal-dark) 100%); }
 button.danger { background: transparent; border: 1px solid var(--danger); color: var(--danger); }
 
 .inline-form { display: flex; gap: 0.5rem; }
 .inline-form input[type="text"] {
   flex: 1;
-  background: #0d0b17;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  color: var(--text);
+  background: var(--parchment-light);
+  border: 1px solid var(--wood);
+  border-radius: 4px;
+  color: var(--ink);
+  font-family: "IM Fell English", Georgia, serif;
   padding: 0.5rem 0.7rem;
 }
 
-.share-toast a { color: var(--accent); word-break: break-all; }
+.share-toast a { color: var(--teal-dark); word-break: break-all; }
 
 .badge {
   display: inline-block;
-  background: var(--border);
-  color: var(--muted);
+  background: var(--wood);
+  color: var(--gold-bright);
+  border: 1px solid var(--gold);
   border-radius: 999px;
-  padding: 0.25rem 0.8rem;
-  font-size: 0.8rem;
+  padding: 0.25rem 0.9rem;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.78rem;
   margin-bottom: 1rem;
 }
 
 .tag-list { list-style: none; margin: 0; padding: 0; }
 .tag-list li { padding: 0.25rem 0; }
 
-.notes { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--muted); }
+.notes {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--wood);
+  color: var(--ink-muted);
+}
