@@ -9,7 +9,7 @@
 ![PostgreSQL](https://img.shields.io/badge/-PostgreSQL-336791?logo=postgresql&logoColor=white)
 ![Telegram](https://img.shields.io/badge/-Telegram-26A5E4?logo=telegram&logoColor=white)
 ![Zeabur](https://img.shields.io/badge/-Zeabur-6C5CE7)
-![License](https://img.shields.io/badge/license-MIT-00D4C8.svg)
+![License](https://img.shields.io/badge/license-AGPLv3%20%2B%20Commercial-00D4C8.svg)
 
 </div>
 
@@ -37,6 +37,10 @@ MikuQuest turns every Telegram message or forward into a tracked quest — no fo
 - **Share links** — `/share board|today|week|stats` generates public read-only snapshot links
 - **Google Calendar integration** — via `gcal.py` for scheduling context
 - **AI-powered parsing** — Claude API parses natural-language quest text via `ai_parser.py`
+
+## Screenshots
+
+_Screenshots coming soon._ The repo currently ships a `web/` dashboard background asset (`assets/bg.png`) used behind the Kanban board and web UI, but no interface screenshots are checked in yet.
 
 ## Tech Stack
 
@@ -168,7 +172,10 @@ Deployed on Zeabur as **two services** sharing one managed Postgres database:
 
 ## License
 
-MIT
+This project is dual licensed.
+
+- Community Edition — [GNU Affero General Public License v3 (AGPLv3)](LICENSE). Free to use, modify, and self-host. If you distribute a modified version or run it as a network service, you must make the corresponding source available.
+- Commercial License — for organisations that want to embed, modify, or distribute this software without AGPLv3's obligations. See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
 
 ---
 
