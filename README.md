@@ -1,3 +1,5 @@
+<p align="center"><img src=".github/assets/hero.png" alt="MikuQuest: Telegram-native gamified task manager with XP, streaks & daily debrief — built for solopreneurs juggling too many things at once" width="100%"></p>
+
 <div align="center">
 
 # MikuQuest
@@ -170,12 +172,14 @@ Deployed on Zeabur as **two services** sharing one managed Postgres database:
 - **Mar 2026** — Hatsune Miku personality applied across all bot messages
 - **Mar 2026** — Initial MikuQuest bot shipped: quest capture, Kanban board, priorities, inline buttons, auto-tagging, basic XP
 
+<!-- tbj:license:start · managed by tbj-brand — edits inside are overwritten -->
 ## License
 
 This project is dual licensed.
 
-- Community Edition — [GNU Affero General Public License v3 (AGPLv3)](LICENSE). Free to use, modify, and self-host. If you distribute a modified version or run it as a network service, you must make the corresponding source available.
-- Commercial License — for organisations that want to embed, modify, or distribute this software without AGPLv3's obligations. See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
+- **Community Edition** — [GNU Affero General Public License v3 (AGPLv3)](LICENSE). Free to use, modify, and self-host. If you distribute a modified version or run it as a network service, you must make the corresponding source available.
+- **Commercial License** — for organisations that want to embed, modify, or distribute this software without AGPLv3's obligations. See [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
+<!-- tbj:license:end -->
 
 ---
 
