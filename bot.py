@@ -28,6 +28,8 @@ logging.basicConfig(
     format="%(asctime)s | %(levelname)s | %(name)s — %(message)s",
     level=logging.INFO,
 )
+# httpx logs every request URL, and Telegram URLs contain the bot token.
+logging.getLogger("httpx").setLevel(logging.WARNING)
 logger = logging.getLogger(__name__)
 
 
@@ -87,7 +89,8 @@ def main():
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, message_handler))
 
     logger.info("⚔️  MiguQuest Bot starting — polling...")
-    app.run_polling(drop_pending_updates=True)
+    # Messages sent while the container restarts are answered afterwards instead of being lost.
+    app.run_polling(drop_pending_updates=False)
 
 
 if __name__ == "__main__":
