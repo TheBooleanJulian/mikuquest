@@ -410,10 +410,10 @@ def add_quest(chat_id: int, text: str, priority: str = "medium",
         return dict(cur.fetchone())
 
 
-def get_quest(quest_id: int) -> Optional[Dict]:
+def get_quest(chat_id: int, quest_id: int) -> Optional[Dict]:
     with get_db() as conn:
         cur = conn.cursor()
-        cur.execute("SELECT * FROM quests WHERE id = %s", (quest_id,))
+        cur.execute("SELECT * FROM quests WHERE id = %s AND chat_id = %s", (quest_id, chat_id))
         row = cur.fetchone()
         return dict(row) if row else None
 
@@ -443,28 +443,30 @@ def get_quests(chat_id: int, status: Optional[str] = None,
         return [dict(r) for r in cur.fetchall()]
 
 
-def update_quest_status(quest_id: int, status: str) -> Optional[Dict]:
+def update_quest_status(chat_id: int, quest_id: int, status: str) -> Optional[Dict]:
     completed_at = datetime.now().isoformat() if status == "done" else None
     with get_db() as conn:
         cur = conn.cursor()
         cur.execute(
-            "UPDATE quests SET status = %s, completed_at = %s WHERE id = %s",
-            (status, completed_at, quest_id)
+            "UPDATE quests SET status = %s, completed_at = %s "
+            "WHERE id = %s AND chat_id = %s",
+            (status, completed_at, quest_id, chat_id)
         )
-        cur.execute("SELECT * FROM quests WHERE id = %s", (quest_id,))
+        cur.execute("SELECT * FROM quests WHERE id = %s AND chat_id = %s", (quest_id, chat_id))
         row = cur.fetchone()
         return dict(row) if row else None
 
 
-def update_quest_priority(quest_id: int, priority: str) -> Optional[Dict]:
+def update_quest_priority(chat_id: int, quest_id: int, priority: str) -> Optional[Dict]:
     xp = HELIUM_MAP.get(priority, 20)
     with get_db() as conn:
         cur = conn.cursor()
         cur.execute(
-            "UPDATE quests SET priority = %s, xp_value = %s WHERE id = %s",
-            (priority, xp, quest_id)
+            "UPDATE quests SET priority = %s, xp_value = %s "
+            "WHERE id = %s AND chat_id = %s",
+            (priority, xp, quest_id, chat_id)
         )
-        cur.execute("SELECT * FROM quests WHERE id = %s", (quest_id,))
+        cur.execute("SELECT * FROM quests WHERE id = %s AND chat_id = %s", (quest_id, chat_id))
         row = cur.fetchone()
         return dict(row) if row else None
 
@@ -501,7 +503,7 @@ def add_loot_drop(chat_id: int, item: Dict):
 
 
 def complete_quest(chat_id: int, quest_id: int) -> Optional[Dict]:
-    quest = update_quest_status(quest_id, "done")
+    quest = update_quest_status(chat_id, quest_id, "done")
     if not quest:
         return None
 
@@ -569,10 +571,10 @@ def _spawn_recurring(chat_id: int, quest: Dict):
 
 # ─── Notes ──────────────────────────────────────────────────────────────────────
 
-def append_note(quest_id: int, note: str) -> Optional[Dict]:
+def append_note(chat_id: int, quest_id: int, note: str) -> Optional[Dict]:
     with get_db() as conn:
         cur = conn.cursor()
-        cur.execute("SELECT notes FROM quests WHERE id = %s", (quest_id,))
+        cur.execute("SELECT notes FROM quests WHERE id = %s AND chat_id = %s", (quest_id, chat_id))
         row = cur.fetchone()
         if not row:
             return None
@@ -580,8 +582,9 @@ def append_note(quest_id: int, note: str) -> Optional[Dict]:
         ts       = datetime.now().strftime("%d %b %H:%M")
         sep      = "\n" if existing else ""
         new_notes = existing + f"{sep}[{ts}] {note}"
-        cur.execute("UPDATE quests SET notes = %s WHERE id = %s", (new_notes, quest_id))
-        cur.execute("SELECT * FROM quests WHERE id = %s", (quest_id,))
+        cur.execute("UPDATE quests SET notes = %s WHERE id = %s AND chat_id = %s",
+                    (new_notes, quest_id, chat_id))
+        cur.execute("SELECT * FROM quests WHERE id = %s AND chat_id = %s", (quest_id, chat_id))
         return dict(cur.fetchone())
 
 
@@ -719,7 +722,7 @@ def pull_from_backlog(chat_id: int, quest_id: int) -> Optional[Dict]:
             "WHERE id = %s AND chat_id = %s AND status = 'backlog'",
             (quest_id, chat_id)
         )
-        cur.execute("SELECT * FROM quests WHERE id = %s", (quest_id,))
+        cur.execute("SELECT * FROM quests WHERE id = %s AND chat_id = %s", (quest_id, chat_id))
         row = cur.fetchone()
         return dict(row) if row else None
 
@@ -914,7 +917,10 @@ def consume_login_token(token: str) -> Optional[int]:
 # ─── Shares ──────────────────────────────────────────────────────────────────
 
 def create_share(chat_id: int, kind: str, quest_id: int = None,
-                  expires_in_days: int = None) -> str:
+                  expires_in_days: int = None) -> Optional[str]:
+    """Create a public link. Returns None if the quest is not one of this chat's own."""
+    if quest_id is not None and not get_quest(chat_id, quest_id):
+        return None
     token      = secrets.token_urlsafe(16)
     now        = datetime.now()
     expires_at = (now + timedelta(days=expires_in_days)).isoformat() if expires_in_days else None
@@ -961,6 +967,8 @@ def revoke_share(token: str):
 
 def start_pomodoro(chat_id: int, quest_id: int = None,
                     duration_minutes: int = POMO_DEFAULT_MINUTES) -> Dict:
+    if quest_id is not None and not get_quest(chat_id, quest_id):
+        quest_id = None  # not this chat's quest: run the session without one
     duration_minutes = max(POMO_MIN_MINUTES, min(POMO_MAX_MINUTES, duration_minutes))
     now     = datetime.now()
     ends_at = now + timedelta(minutes=duration_minutes)
@@ -992,7 +1000,8 @@ def cancel_pomodoro(chat_id: int, session_id: int) -> Optional[Dict]:
             "WHERE id = %s AND chat_id = %s AND status = 'running'",
             (session_id, chat_id)
         )
-        cur.execute("SELECT * FROM pomodoro_sessions WHERE id = %s", (session_id,))
+        cur.execute("SELECT * FROM pomodoro_sessions WHERE id = %s AND chat_id = %s",
+                    (session_id, chat_id))
         row = cur.fetchone()
         return dict(row) if row else None
 
