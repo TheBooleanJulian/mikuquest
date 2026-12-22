@@ -42,7 +42,11 @@ MikuQuest turns every Telegram message or forward into a tracked quest — no fo
 
 ## Screenshots
 
-_Screenshots coming soon._ The repo currently ships a `web/` dashboard background asset (`assets/bg.png`) used behind the Kanban board and web UI, but no interface screenshots are checked in yet.
+Demo chat with sample data, drawn from the bot's own message code. It is not a capture of a real Telegram conversation.
+
+![Demo chat: adding a quest with priority buttons, then clearing it](docs/screenshots/demo-chat.png)
+
+The repo currently ships a `web/` dashboard background asset (`assets/bg.png`) used behind the Kanban board and web UI, but no interface screenshots are checked in yet.
 
 ## Tech Stack
 
