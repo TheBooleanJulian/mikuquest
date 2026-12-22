@@ -27,7 +27,7 @@ Start with `lite` and move up only if memory runs short.
 
 ## Steps
 
-1. Merge the open quest-ownership fix, with its tests passing.
+1. Done: the quest-ownership fix is on `main` (PR #6).
 2. Code: `Dockerfile`, Worker, `wrangler.jsonc`, deploy workflow, `/healthz`, and at most 3 database connections per
    process (10 today).
 3. Database: add the schema and a least-privilege role in `thebooleanjulian-db`.
