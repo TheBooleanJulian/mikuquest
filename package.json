@@ -1,0 +1,8 @@
+{
+  "name": "mikuquest",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker + Container wrapper for MikuQuest (the app itself is Python; see README)",
+  "scripts": { "deploy": "npx --yes wrangler@4.172.1 deploy" },
+  "dependencies": { "@cloudflare/containers": "0.3.7" }
+}

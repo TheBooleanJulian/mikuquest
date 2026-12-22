@@ -148,6 +148,15 @@ def week_snapshot(chat_id: int) -> dict:
 
 # ─── Auth ─────────────────────────────────────────────────────────────────────
 
+@app.get("/healthz")
+def healthz():
+    try:
+        db.ping()
+    except Exception:
+        return JSONResponse(status_code=503, content={"status": "fail"})
+    return {"status": "pass"}
+
+
 @app.get("/")
 def index(request: Request):
     if current_chat_id(request) is not None:

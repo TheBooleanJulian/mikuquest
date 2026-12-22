@@ -1,0 +1,27 @@
+{
+  // MikuQuest: a Worker in front of one Container (cloudflare/worker.js, Dockerfile).
+  // Plan: docs/plans/2026-12-23-move-to-cloudflare.md
+  "name": "mikuquest",
+  "account_id": "c580c4403524273d1bece674117472dd",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "DB_MANAGED": "1",
+    // "1" starts the Telegram bot. Only one copy may poll, so this stays "0" until the Zeabur bot is stopped.
+    "BOT_ENABLED": "0",
+    "WEB_BASE_URL": "https://mikuquest.juliancheung.workers.dev"
+  },
+  "triggers": { "crons": ["* * * * *"] },
+  "containers": [
+    {
+      "class_name": "MikuQuestContainer",
+      "scheduling_policy": "durable_object",
+      "images": { "mikuquest": { "dockerfile": "./Dockerfile" } }
+    }
+  ],
+  "durable_objects": { "bindings": [{ "name": "APP", "class_name": "MikuQuestContainer" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["MikuQuestContainer"] }],
+  "observability": { "enabled": true }
+}

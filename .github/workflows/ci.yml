@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: mikuquest_test
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest -q
+        env:
+          TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/mikuquest_test
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t mikuquest .
+      - name: Start it like Cloudflare's lite size (256 MiB, web app only)
+        run: |
+          docker network create mq
+          docker run -d --name db --network mq -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17
+          until docker exec db pg_isready -h 127.0.0.1; do sleep 1; done
+          docker run -d --name app --network mq -p 8080:8080 --memory 256m --memory-swap 256m \
+            -e DATABASE_URL=postgres://postgres@db:5432/postgres -e SESSION_SECRET=ci-only mikuquest
+          for i in $(seq 30); do curl -fs localhost:8080/healthz && break; sleep 1; done
+          curl -fs localhost:8080/healthz
+          for i in $(seq 200); do curl -fs -o /dev/null localhost:8080/; done
+          echo "bot modules, for memory:"; docker exec app python -c "import bot, resource; print(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024, 'MiB peak')"
+          docker stats --no-stream app
+          docker stop -t 15 app; docker inspect app --format 'exit {{.State.ExitCode}} oom {{.State.OOMKilled}}' | tee /dev/stderr | grep -q 'exit 0 oom false'
+      - if: always()
+        run: docker logs app
