@@ -499,7 +499,7 @@ async def message_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         replied_mid = msg.reply_to_message.message_id
         quest_id    = db.get_quest_by_message(chat_id, replied_mid)
         if quest_id:
-            quest = db.append_note(quest_id, text)
+            quest = db.append_note(chat_id, quest_id, text)
             if quest:
                 await msg.reply_text(
                     f"📝 <b>Note added to Quest #{quest_id}~</b>\n<i>{text[:100]}</i>",
@@ -565,7 +565,7 @@ async def begin_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text("Usage: /begin <quest_id>")
         return
     try:
-        quest = db.update_quest_status(int(context.args[0]), "in_progress")
+        quest = db.update_quest_status(chat_id, int(context.args[0]), "in_progress")
         if quest:
             await update.message.reply_text(
                 f"🎵 <b>Performing now~</b> {quest['text']}", parse_mode=ParseMode.HTML
@@ -580,7 +580,7 @@ async def drop_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text("Usage: /drop <quest_id>")
         return
     try:
-        quest = db.update_quest_status(int(context.args[0]), "dropped")
+        quest = db.update_quest_status(chat_id, int(context.args[0]), "dropped")
         if quest:
             await update.message.reply_text(
                 f"🗑 Cut from the setlist. The show must go on~ {quest['text']}"
@@ -597,7 +597,7 @@ async def note_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     try:
         quest_id = int(context.args[0])
         note     = " ".join(context.args[1:])
-        quest    = db.append_note(quest_id, note)
+        quest    = db.append_note(chat_id, quest_id, note)
         if quest:
             await update.message.reply_text(
                 f"📝 <b>Note added to Quest #{quest_id}~</b>\n<i>{note[:100]}</i>",
@@ -802,7 +802,7 @@ async def _start_pomodoro(chat_id: int, quest_id: Optional[int],
     session = db.start_pomodoro(chat_id, quest_id=quest_id, duration_minutes=duration)
     quest_note = ""
     if quest_id:
-        quest = db.get_quest(quest_id)
+        quest = db.get_quest(chat_id, quest_id)
         if quest:
             quest_note = f"\nQuest: <b>{trunc(quest['text'], 60)}</b>"
     kb = InlineKeyboardMarkup([[
@@ -826,8 +826,8 @@ async def pomo_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if len(args) >= 1:
         try:
             first = int(args[0])
-            quest = db.get_quest(first)
-            if quest and quest["chat_id"] == chat_id:
+            quest = db.get_quest(chat_id, first)
+            if quest:
                 quest_id = first
                 if len(args) >= 2:
                     duration = int(args[1])
@@ -976,6 +976,9 @@ async def _share_reply(chat_id: int, kind: str, quest_id: Optional[int], send_fn
         await send_fn("⚠️ WEB_BASE_URL is not configured yet.")
         return
     token = db.create_share(chat_id, kind, quest_id=quest_id)
+    if token is None:
+        await send_fn("Quest not found.")
+        return
     label = f"quest #{quest_id}" if quest_id else kind
     await send_fn(
         f"🔗 <b>Public share link ({label})~</b>\n\n{base}/s/{token}",
@@ -1079,7 +1082,7 @@ async def callback_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     # ── Quest detail card ────────────────────────────────────────────────────────
     if data.startswith("quest:"):
         quest_id = int(data.split(":")[1])
-        quest    = db.get_quest(quest_id)
+        quest    = db.get_quest(chat_id, quest_id)
         if not quest:
             await query.edit_message_text("Quest not found.")
             return
@@ -1097,7 +1100,7 @@ async def callback_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     # ── Start quest ──────────────────────────────────────────────────────────────
     elif data.startswith("start:"):
         quest_id = int(data.split(":")[1])
-        quest    = db.update_quest_status(quest_id, "in_progress")
+        quest    = db.update_quest_status(chat_id, quest_id, "in_progress")
         if quest:
             goal_ids = db.get_daily_goals(chat_id)
             await query.edit_message_text(
@@ -1109,7 +1112,7 @@ async def callback_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     # ── Drop confirm ─────────────────────────────────────────────────────────────
     elif data.startswith("drop_confirm:"):
         quest_id = int(data.split(":")[1])
-        quest    = db.get_quest(quest_id)
+        quest    = db.get_quest(chat_id, quest_id)
         if quest:
             kb = InlineKeyboardMarkup([[
                 InlineKeyboardButton("🗑 Cut it",   callback_data=f"drop:{quest_id}"),
@@ -1123,7 +1126,7 @@ async def callback_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     # ── Drop confirmed ───────────────────────────────────────────────────────────
     elif data.startswith("drop:"):
         quest_id = int(data.split(":")[1])
-        quest    = db.update_quest_status(quest_id, "dropped")
+        quest    = db.update_quest_status(chat_id, quest_id, "dropped")
         if quest:
             kb = InlineKeyboardMarkup([[
                 InlineKeyboardButton("← Back to Stage", callback_data="board:refresh_new")
@@ -1136,7 +1139,7 @@ async def callback_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     # ── Set priority ─────────────────────────────────────────────────────────────
     elif data.startswith("prio:"):
         _, priority, quest_id_str = data.split(":")
-        quest = db.update_quest_priority(int(quest_id_str), priority)
+        quest = db.update_quest_priority(chat_id, int(quest_id_str), priority)
         if quest:
             goal_ids = db.get_daily_goals(chat_id)
             await query.edit_message_text(

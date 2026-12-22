@@ -107,6 +107,7 @@ mikuquest/
 ├── gcal.py              # Google Calendar integration
 ├── web/                 # FastAPI web dashboard app
 ├── scripts/             # Migration & utility scripts
+├── tests/               # pytest suite (needs a scratch Postgres)
 ├── requirements.txt
 ├── zbpack.json          # Zeabur build config
 └── .env.example
@@ -163,8 +164,18 @@ Deployed on Zeabur as **two services** sharing one managed Postgres database:
 - [x] Helium-3 economy: loot drops, DB-backed cosmetics, shop
 - [ ] Multi-user support beyond single Telegram user
 
+## Tests
+
+The tests need a scratch Postgres database with `test` in its name. They empty its tables, so never point them at real data.
+
+```bash
+pip install -r requirements.txt pytest
+TEST_DATABASE_URL=postgres://postgres@127.0.0.1:5432/mikuquest_test python -m pytest
+```
+
 ## Changelog
 
+- **Dec 2026** — Quest actions, share links and focus sessions are now scoped to the chat that owns the quest
 - **Jul 2026** — Context tags renamed to `#accurova` `#thebooleanjulian` `#upteach` `#xymiku` `#misc` (1:1 keyword remap; existing quests migrated to the new names)
 - **Jul 2026** — Miku's Quest of the Day gets a countdown to its next reset, shown in the bot and as a live timer on the web dashboard
 - **Jul 2026** — Removed the Streak Freeze shop item; added Miku's Quest of the Day (one global bonus quest per day, doesn't carry over) and a DB-backed cosmetics table so the loot catalog can grow by adding rows

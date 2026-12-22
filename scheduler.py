@@ -173,7 +173,7 @@ async def pomo_sweep_job(app: Application):
                 continue
             quest_note = ""
             if session.get("quest_id"):
-                quest = db.get_quest(session["quest_id"])
+                quest = db.get_quest(session["chat_id"], session["quest_id"])
                 if quest:
                     quest_note = f"\nQuest: <b>{trunc(quest['text'], 60)}</b>"
             await app.bot.send_message(

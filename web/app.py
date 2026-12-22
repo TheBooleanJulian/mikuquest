@@ -212,22 +212,22 @@ def done_quest(request: Request, quest_id: int):
 
 @app.post("/app/quest/{quest_id}/begin", dependencies=[Depends(require_same_origin)])
 def begin_quest(request: Request, quest_id: int):
-    require_chat_id(request)
-    db.update_quest_status(quest_id, "in_progress")
+    chat_id = require_chat_id(request)
+    db.update_quest_status(chat_id, quest_id, "in_progress")
     return RedirectResponse("/app", status_code=303)
 
 
 @app.post("/app/quest/{quest_id}/drop", dependencies=[Depends(require_same_origin)])
 def drop_quest(request: Request, quest_id: int):
-    require_chat_id(request)
-    db.update_quest_status(quest_id, "dropped")
+    chat_id = require_chat_id(request)
+    db.update_quest_status(chat_id, quest_id, "dropped")
     return RedirectResponse("/app", status_code=303)
 
 
 @app.post("/app/quest/{quest_id}/note", dependencies=[Depends(require_same_origin)])
 def note_quest(request: Request, quest_id: int, note: str = Form(...)):
-    require_chat_id(request)
-    db.append_note(quest_id, note)
+    chat_id = require_chat_id(request)
+    db.append_note(chat_id, quest_id, note)
     return RedirectResponse("/app", status_code=303)
 
 
@@ -316,6 +316,8 @@ def make_share(request: Request, kind: str = Form(...), quest_id: str = Form(Non
         raise HTTPException(status_code=400, detail="Invalid share kind")
     qid = int(quest_id) if quest_id else None
     token = db.create_share(chat_id, kind if kind != "quest" else "quest", quest_id=qid)
+    if token is None:
+        raise HTTPException(status_code=404, detail="Quest not found")
     return_to = safe_local_path(return_to)
     sep = "&" if "?" in return_to else "?"
     return RedirectResponse(f"{return_to}{sep}shared={token}", status_code=303)
@@ -335,7 +337,7 @@ def public_share(request: Request, token: str):
     kind    = share["kind"]
 
     if kind == "quest":
-        quest = db.get_quest(share["quest_id"])
+        quest = db.get_quest(chat_id, share["quest_id"])
         if not quest:
             return templates.TemplateResponse("expired.html", {"request": request,
                                                                  "reason": "This quest no longer exists."},
