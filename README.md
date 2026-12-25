@@ -175,6 +175,7 @@ TEST_DATABASE_URL=postgres://postgres@127.0.0.1:5432/mikuquest_test python -m py
 
 ## Changelog
 
+- **Dec 2026** — Simplified the `#upteach` auto-tag keywords to general tutoring words
 - **Dec 2026** — Quest actions, share links and focus sessions are now scoped to the chat that owns the quest
 - **Jul 2026** — Context tags renamed to `#accurova` `#thebooleanjulian` `#upteach` `#xymiku` `#misc` (1:1 keyword remap; existing quests migrated to the new names)
 - **Jul 2026** — Miku's Quest of the Day gets a countdown to its next reset, shown in the bot and as a live timer on the web dashboard

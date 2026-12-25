@@ -24,7 +24,7 @@ JSON structure:
 Tag rules:
 - #accurova: photography, studio, clients, shoots, invoices, retouching, Canon, Nikon
 - #thebooleanjulian: code, bots, deploy, bugs, GitHub, scripts, apps, APIs, Zeabur
-- #upteach: students (Angela, Denzel, Pakorn, Jessica, Theethus, Rin, Poon), lessons, math, worksheets
+- #upteach: students, tutoring, lessons, math, worksheets
 - #xymiku: cosplay, Miku, figures, errands, personal admin
 - #misc: FattKew, NAC, busking, OneBoyBand, anything else that doesn't fit above
 

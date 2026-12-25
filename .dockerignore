@@ -1,0 +1,15 @@
+.git
+.github
+.env
+data
+**/__pycache__
+tests
+docs
+assets
+scripts
+node_modules
+.wrangler
+.cloudflare
+cloudflare
+package*.json
+wrangler.jsonc

@@ -1,6 +1,7 @@
 import os
 import random
 import secrets
+import threading
 from datetime import datetime, date, timedelta
 from typing import Optional, List, Dict
 from contextlib import contextmanager
@@ -198,34 +199,64 @@ COSMETIC_SEED = [
     ("singularity_seeker",    "⚫ Singularity Seeker",       "epic"),
 ]
 
-_pool: Optional[psycopg2.pool.SimpleConnectionPool] = None
+# The database is shared with other apps, so each process keeps to a few connections; extra callers wait for a free one.
+MAX_CONNECTIONS = 3
+_pool: Optional[psycopg2.pool.ThreadedConnectionPool] = None
+_pool_lock = threading.Lock()
+_slots = threading.BoundedSemaphore(MAX_CONNECTIONS)
 
 
-def _get_pool() -> psycopg2.pool.SimpleConnectionPool:
+def _get_pool() -> psycopg2.pool.ThreadedConnectionPool:
     global _pool
-    if _pool is None:
-        if not DATABASE_URL:
-            raise RuntimeError("DATABASE_URL environment variable is not set.")
-        _pool = psycopg2.pool.SimpleConnectionPool(1, 10, dsn=DATABASE_URL)
-    return _pool
+    with _pool_lock:
+        if _pool is None:
+            if not DATABASE_URL:
+                raise RuntimeError("DATABASE_URL environment variable is not set.")
+            _pool = psycopg2.pool.ThreadedConnectionPool(0, MAX_CONNECTIONS, dsn=DATABASE_URL, connect_timeout=10)
+        return _pool
+
+
+def _live_connection(pool):
+    """A connection that still works: the server closes idle ones, which only shows when they are next used."""
+    for _ in range(MAX_CONNECTIONS):
+        conn = pool.getconn()
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT 1")
+            conn.rollback()
+            return conn
+        except (psycopg2.OperationalError, psycopg2.InterfaceError):
+            pool.putconn(conn, close=True)
+    return pool.getconn()  # every pooled one was stale, so this one is new
 
 
 @contextmanager
 def get_db():
     pool = _get_pool()
-    conn = pool.getconn()
-    conn.cursor_factory = psycopg2.extras.RealDictCursor
-    try:
-        yield conn
-        conn.commit()
-    except Exception:
-        conn.rollback()
-        raise
-    finally:
-        pool.putconn(conn)
+    with _slots:
+        conn = _live_connection(pool)
+        conn.cursor_factory = psycopg2.extras.RealDictCursor
+        try:
+            yield conn
+            conn.commit()
+        except Exception:
+            if not conn.closed:
+                conn.rollback()
+            raise
+        finally:
+            pool.putconn(conn, close=bool(conn.closed))
+
+
+def ping() -> None:
+    with get_db() as conn:
+        conn.cursor().execute("SELECT 1 FROM quests LIMIT 1")
 
 
 def init_db():
+    # In production the tables come from a migration (thebooleanjulian-db) and the app's role cannot create any.
+    if os.environ.get("DB_MANAGED") == "1":
+        ping()
+        return
     with get_db() as conn:
         cur = conn.cursor()
         cur.execute("""
