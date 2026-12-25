@@ -168,8 +168,7 @@ def fetch_todays_events(days_ahead: int = 1) -> List[Dict]:
 def infer_tag_from_event(summary: str) -> str:
     low = summary.lower()
     tag_map = {
-        "#upteach":          ["tutor", "angela", "denzel", "pakorn", "jessica", "theethus",
-                              "rin", "poon", "lesson", "class", "math"],
+        "#upteach":          ["tutor", "student", "lesson", "class", "math"],
         "#accurova":         ["shoot", "photobooth", "client", "accurova", "photo", "session"],
         "#thebooleanjulian": ["deploy", "code", "sprint", "standup", "review", "pr", "bug"],
         "#misc":             ["busking", "fattkew", "nac", "busk"],
